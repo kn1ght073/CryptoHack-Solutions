@@ -1,0 +1,19 @@
+# Ignore everything by default
+*
+# Do not ignore directories (so we can traverse them)
+!*/
+
+# Whitelist allowed folders and root files
+!.gitignore
+!README.md
+!Challenges/**
+!Courses/**
+!Scripts/**
+
+# Inside allowed directories, ignore these items
+**/solve.py
+**/flag.txt
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
