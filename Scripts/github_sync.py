@@ -56,7 +56,7 @@ def send_webhook(webhook_url, message, total_solved=0, total_challenges=0):
             "footer": {
                 "text": "CryptoHack Sync Automation"
             },
-            "timestamp": datetime.datetime.utcnow().isoformat()
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
         }
         
         data = json.dumps({"embeds": [embed]}).encode('utf-8')
@@ -311,10 +311,8 @@ def get_smart_commit_message(base_dir, fallback_msg, solve_time=""):
         if file_path.startswith("Challenges/") or file_path.startswith("Courses/"):
             parts = file_path.split("/")
             if len(parts) >= 3:
-                category = parts[1].split("-", 1)[-1].strip() if '-' in parts[1] else parts[1]
-                challenge = parts[-2].split("-", 1)[-1].strip() if len(parts) > 3 and '-' in parts[-2] else parts[-2]
-                
-                msg = f"Solve: {category} -> {challenge}"
+                hierarchy = [p.strip() for p in parts[1:-1]]
+                msg = f"Solve: {' -> '.join(hierarchy)}"
                 if solve_time:
                     msg += f" (Time: {solve_time})"
                 return msg
