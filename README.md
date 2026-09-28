@@ -1,13 +1,13 @@
 # CryptoHack Solutions
 
-![Solved](https://img.shields.io/badge/Solved-6%2F372-brightgreen) ![Hours](https://img.shields.io/badge/Hours_Practiced-0.0-blue)
+![Solved](https://img.shields.io/badge/Solved-8%2F372-brightgreen) ![Hours](https://img.shields.io/badge/Hours_Practiced-0.01-blue)
 
-**Total Progress:** 6 / 372 solved
+**Total Progress:** 8 / 372 solved
 
 ## Courses
 | Category | Progress |
 |----------|----------|
-| Introduction to CryptoHack | 3/10 |
+| Introduction to CryptoHack | 4/10 |
 | Modular Arithmetic | 0/11 |
 | Symmetric Cryptography | 0/14 |
 | Public-Key Cryptography | 0/18 |
@@ -17,7 +17,7 @@
 | Category | Progress |
 |----------|----------|
 | Introduction | 2/3 |
-| General | 1/19 |
+| General | 2/19 |
 | Symmetric Ciphers | 0/27 |
 | Mathematics | 0/15 |
 | RSA | 0/29 |
@@ -31,4 +31,4 @@
 | Misc | 0/14 |
 | CTF Archive | 0/75 |
 
-*Auto-generated on 2026-09-29 03:26:31*
+*Auto-generated on 2026-09-29 03:27:42*
