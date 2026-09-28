@@ -315,8 +315,8 @@ def get_smart_commit_message(base_dir, fallback_msg, solve_time=""):
                 challenge = parts[-2].split("-", 1)[-1].strip() if len(parts) > 3 and '-' in parts[-2] else parts[-2]
                 
                 msg = f"Solve: {category} -> {challenge}"
-                if time_str:
-                    msg += f" (Time: {time_str})"
+                if solve_time:
+                    msg += f" (Time: {solve_time})"
                 return msg
                 
     return fallback_msg
