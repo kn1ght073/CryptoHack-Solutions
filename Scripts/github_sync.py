@@ -281,7 +281,10 @@ def get_smart_commit_message(base_dir, fallback_msg):
     modified_files = []
     for line in lines:
         if len(line) > 3:
-            modified_files.append(line[3:])
+            file_path = line[3:]
+            if file_path.startswith('"') and file_path.endswith('"'):
+                file_path = file_path[1:-1]
+            modified_files.append(file_path)
             
     for file_path in modified_files:
         if file_path.startswith("Challenges/") or file_path.startswith("Courses/"):
@@ -338,7 +341,7 @@ def sync(base_dir, message):
         print("✅ Successfully synced to GitHub!")
         
         env = load_env(base_dir)
-        if smart_msg.startswith("Solve:"):
+        if "Solve:" in smart_msg:
             send_webhook(env.get("WEBHOOK_URL", ""), f"✅ {smart_msg}")
     except:
         print("Failed to push. Please check your network connection.")
