@@ -40,10 +40,14 @@ def send_webhook(webhook_url, message):
     if not webhook_url: return
     try:
         data = json.dumps({"content": message}).encode('utf-8')
-        req = urllib.request.Request(webhook_url, data=data, headers={'Content-Type': 'application/json'})
+        headers = {
+            'Content-Type': 'application/json',
+            'User-Agent': 'CryptoHack-Automation/1.0'
+        }
+        req = urllib.request.Request(webhook_url, data=data, headers=headers)
         urllib.request.urlopen(req)
-    except:
-        pass
+    except Exception as e:
+        print(f"[-] Webhook failed: {e}")
 
 def setup_hooks(base_dir):
     zshrc = os.path.expanduser("~/.zshrc")
