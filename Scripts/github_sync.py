@@ -292,7 +292,7 @@ def generate_readme(base_dir, stats, total_solved, total_challenges):
             
         f.write(f"*Auto-generated on {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*\n")
 
-def get_smart_commit_message(base_dir, fallback_msg):
+def get_smart_commit_message(base_dir, fallback_msg, solve_time=""):
     status = run_cmd("git status --porcelain", cwd=base_dir, capture=True)
     if not status:
         return None
@@ -306,10 +306,7 @@ def get_smart_commit_message(base_dir, fallback_msg):
                 file_path = file_path[1:-1]
             modified_files.append(file_path)
             
-    time_str = ""
-    if " in " in fallback_msg and fallback_msg.startswith("Manual Sync: Solve:"):
-        time_str = fallback_msg.split(" in ")[-1]
-        
+
     for file_path in modified_files:
         if file_path.startswith("Challenges/") or file_path.startswith("Courses/"):
             parts = file_path.split("/")
@@ -324,7 +321,7 @@ def get_smart_commit_message(base_dir, fallback_msg):
                 
     return fallback_msg
 
-def sync(base_dir, message):
+def sync(base_dir, message, solve_time=""):
     stats, total_solved, total_challenges = get_stats(base_dir)
     generate_readme(base_dir, stats, total_solved, total_challenges)
     
@@ -355,7 +352,7 @@ def sync(base_dir, message):
     # Since solve.py and flag.txt are in .gitignore, this will NOT add the unmodified ones!
     run_cmd("git add .", cwd=base_dir)
     
-    smart_msg = get_smart_commit_message(base_dir, message)
+    smart_msg = get_smart_commit_message(base_dir, message, solve_time)
     if not smart_msg:
         print("No meaningful changes to commit. Everything is up to date!")
         return
@@ -382,6 +379,7 @@ def main():
     parser.add_argument("--setup", action="store_true", help="Run initial setup (local config & repo creation)")
     parser.add_argument("--manual", type=str, help="Commit with a custom manual message")
     parser.add_argument("--auto-solve", action="store_true", help="Silent commit triggered by solver")
+    parser.add_argument("--solve-time", type=str, default="", help="Time taken to solve the challenge")
 
     args = parser.parse_args()
 
@@ -391,11 +389,11 @@ def main():
             return
 
     if args.manual:
-        sync(base_dir, f"Manual Sync: {args.manual}")
+        sync(base_dir, f"Manual Sync: {args.manual}", args.solve_time)
     elif args.auto_solve:
-        sync(base_dir, "Auto-Solve Backup")
+        sync(base_dir, "Auto-Solve Backup", args.solve_time)
     else:
-        sync(base_dir, f"Auto-sync update: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        sync(base_dir, f"Auto-sync update: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", args.solve_time)
 
 if __name__ == "__main__":
     main()

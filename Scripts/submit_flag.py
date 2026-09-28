@@ -210,8 +210,8 @@ def main():
                 sync_script = os.path.join(base_dir, "Scripts", "github_sync.py")
                 if os.path.exists(sync_script):
                     if time_str:
-                        # Use manual sync with solve time
-                        subprocess.run(["python3", sync_script, "--manual", f"Solve: {challenge_dir} in {time_str}"], cwd=base_dir, check=False)
+                        # Pass solve time cleanly as an argument
+                        subprocess.run(["python3", sync_script, "--auto-solve", "--solve-time", time_str], cwd=base_dir, check=False)
                     else:
                         subprocess.run(["python3", sync_script, "--auto-solve"], cwd=base_dir, check=False)
             except Exception as e:
