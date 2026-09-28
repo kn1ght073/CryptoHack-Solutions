@@ -36,10 +36,30 @@ def load_env(base_dir):
 def is_setup(base_dir):
     return os.path.exists(os.path.join(base_dir, ".env")) and os.path.exists(os.path.join(base_dir, ".git"))
 
-def send_webhook(webhook_url, message):
+def send_webhook(webhook_url, message, total_solved=0, total_challenges=0):
     if not webhook_url: return
     try:
-        data = json.dumps({"content": message}).encode('utf-8')
+        # Strip the ✅ if it exists since we have a title now
+        clean_msg = message.replace("✅ ", "")
+        
+        embed = {
+            "title": "🎉 Challenge Solved!",
+            "description": f"**{clean_msg}**",
+            "color": 3066993, # Green color
+            "fields": [
+                {
+                    "name": "Total Progress",
+                    "value": f"{total_solved} / {total_challenges} challenges solved",
+                    "inline": True
+                }
+            ],
+            "footer": {
+                "text": "CryptoHack Sync Automation"
+            },
+            "timestamp": datetime.datetime.utcnow().isoformat()
+        }
+        
+        data = json.dumps({"embeds": [embed]}).encode('utf-8')
         headers = {
             'Content-Type': 'application/json',
             'User-Agent': 'CryptoHack-Automation/1.0'
@@ -286,13 +306,21 @@ def get_smart_commit_message(base_dir, fallback_msg):
                 file_path = file_path[1:-1]
             modified_files.append(file_path)
             
+    time_str = ""
+    if " in " in fallback_msg and fallback_msg.startswith("Manual Sync: Solve:"):
+        time_str = fallback_msg.split(" in ")[-1]
+        
     for file_path in modified_files:
         if file_path.startswith("Challenges/") or file_path.startswith("Courses/"):
             parts = file_path.split("/")
             if len(parts) >= 3:
                 category = parts[1].split("-", 1)[-1].strip() if '-' in parts[1] else parts[1]
                 challenge = parts[-2].split("-", 1)[-1].strip() if len(parts) > 3 and '-' in parts[-2] else parts[-2]
-                return f"Solve: {category} -> {challenge}"
+                
+                msg = f"Solve: {category} -> {challenge}"
+                if time_str:
+                    msg += f" (Time: {time_str})"
+                return msg
                 
     return fallback_msg
 
@@ -342,7 +370,7 @@ def sync(base_dir, message):
         
         env = load_env(base_dir)
         if "Solve:" in smart_msg:
-            send_webhook(env.get("WEBHOOK_URL", ""), f"✅ {smart_msg}")
+            send_webhook(env.get("WEBHOOK_URL", ""), f"✅ {smart_msg}", total_solved, total_challenges)
     except:
         print("Failed to push. Please check your network connection.")
 
